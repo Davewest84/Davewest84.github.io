@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NHS sickness absence</title>
+<style>
+:root{--bg:#fff;--ink:#000D42;--ink2:#515259;--ink3:#8B8D95;--grid:#EBECEC;--axis:#B6B9BF;--y26:#C90C0F;--y25:#515259;--y24:#A1A3AA;--pre:#B39039;--gapfill:rgba(201,12,15,.13);--tip:#fff;--tipb:#CFD3D6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1a1d;--ink:#EBECEC;--ink2:#B6B9BF;--ink3:#8B8D95;--grid:#2C2B30;--axis:#585960;--y26:#F0484A;--y25:#B6B9BF;--y24:#6B6C74;--pre:#D1B25E;--gapfill:rgba(240,72,74,.18);--tip:#232126;--tipb:#515259}}
+:root[data-theme="dark"]{--bg:#1a1a1d;--ink:#EBECEC;--ink2:#B6B9BF;--ink3:#8B8D95;--grid:#2C2B30;--axis:#585960;--y26:#F0484A;--y25:#B6B9BF;--y24:#6B6C74;--pre:#D1B25E;--gapfill:rgba(240,72,74,.18);--tip:#232126;--tipb:#515259}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif}
+.hsjsa-wrap{max-width:720px;margin:0 auto;padding:12px 12px 16px;position:relative;box-sizing:border-box}
+.hsjsa-wrap h1{font-size:19px;margin:0 0 2px;line-height:1.2}
+.hsjsa-wrap .sub{font-size:14px;color:var(--ink2);margin:0 0 6px}
+.hsjsa-wrap h2{font-size:16px;margin:16px 0 2px;line-height:1.2}
+.hsjsa-legend{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:2px 0}
+.hsjsa-legend span{display:inline-flex;align-items:center;gap:6px}
+.hsjsa-legend i{display:inline-block;width:18px;height:3px;border-radius:2px}
+.hsjsa-chart{width:100%}
+.hsjsa-chart svg{display:block;overflow:visible}
+.hsjsa-chart text{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif}
+.hsjsa-src{font-size:12px;color:var(--ink3);margin-top:10px}
+.hsjsa-tip{position:absolute;pointer-events:none;background:var(--tip);border:1px solid var(--tipb);border-radius:6px;padding:6px 9px;font-size:13px;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;white-space:nowrap;color:var(--ink);z-index:2}
+</style>
+</head>
+<body>
+<div class="hsjsa-wrap" id="wrap">
+  <h1>NHS staff sickness absence rate, by month</h1>
+  <p class="sub">England, all NHS organisations. Hover or tap for figures</p>
+  <div class="hsjsa-legend">
+    <span><i style="background:var(--y26)"></i>2026</span>
+    <span><i style="background:var(--y25)"></i>2025</span>
+    <span><i style="background:var(--y24)"></i>2024</span>
+    <span><i style="background:repeating-linear-gradient(90deg,var(--pre) 0 5px,transparent 5px 8px)"></i>2019</span>
+    <span><i style="background:repeating-linear-gradient(90deg,var(--pre) 0 2px,transparent 2px 5px)"></i>2018</span>
+  </div>
+  <div class="hsjsa-chart" id="c1"></div>
+  <h2>Gap on the same month a year earlier (percentage points)</h2>
+  <div class="hsjsa-chart" id="c2"></div>
+  <p class="hsjsa-src">Source: NHS England, NHS Sickness Absence Rates, August 2026 (Table 1)</p>
+  <div class="hsjsa-tip" id="tip"></div>
+</div>
+<script>
+(function(){
+var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var D={2018:[5.03,4.45,4.05,3.83,3.79,3.9,4.09,4.05,4.12,4.34,4.46,4.51],
+       2019:[4.77,4.51,4.08,4.06,4.01,4.12,4.23,4.14,4.25,4.6,4.73,4.86],
+       2024:[5.48,5.1,4.74,4.76,4.71,4.87,5.2,4.79,4.96,5.41,5.43,5.74],
+       2025:[5.71,5.26,4.88,4.79,4.7,4.93,5.08,5.07,5.29,5.67,5.61,5.91],
+       2026:[5.74,5.43,5.11,4.96,5.04,5.25,5.46,5.45,null,null,null,null]};
+var YS=[2018,2019,2024,2025,2026];
+var COL={2018:'var(--pre)',2019:'var(--pre)',2024:'var(--y24)',2025:'var(--y25)',2026:'var(--y26)'};
+var G=[],GL=[],i;
+for(i=7;i<12;i++){G.push(+(D[2025][i]-D[2024][i]).toFixed(2));GL.push(M[i]+' 2025')}
+for(i=0;i<8;i++){G.push(+(D[2026][i]-D[2025][i]).toFixed(2));GL.push(M[i]+' 2026')}
+var NS='http://www.w3.org/2000/svg';
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function txt(p,s,a){var t=el('text',a,p);t.textContent=s;return t}
+var tip=document.getElementById('tip'),wrap=document.getElementById('wrap');
+function showTip(x,y,html){tip.innerHTML=html;tip.style.display='block';var r=wrap.getBoundingClientRect();var tx=x-r.left+14,ty=y-r.top-10;if(tx+tip.offsetWidth>r.width-4)tx=x-r.left-tip.offsetWidth-14;if(tx<4)tx=4;tip.style.left=tx+'px';tip.style.top=ty+'px'}
+function hideTip(){tip.style.display='none'}
+function f2(v){return v.toFixed(2)}
+function path(arr,fx,fy){var d='',st=false;arr.forEach(function(v,i){if(v==null)return;d+=(st?'L':'M')+fx(i).toFixed(1)+','+fy(v).toFixed(1);st=true});return d}
+function pt(e){return e.touches?e.touches[0]:e}
+
+function draw1(){
+  var box=document.getElementById('c1');box.innerHTML='';
+  var W=box.clientWidth,H=300,L=34,R=40,T=8,B=24,pw=W-L-R,ph=H-T-B,ymax=7,narrow=W<480;
+  var s=el('svg',{width:W,height:H,role:'img','aria-label':'Line chart of monthly NHS sickness absence rates for 2018, 2019, 2024, 2025 and 2026'},box);
+  function x(i){return L+i*pw/11} function y(v){return T+ph-(v/ymax)*ph}
+  for(var g=0;g<=7;g++){el('line',{x1:L,x2:W-R,y1:y(g),y2:y(g),stroke:g?'var(--grid)':'var(--axis)','stroke-width':1},s);
+    txt(s,g+'%',{x:L-6,y:y(g)+4,'text-anchor':'end','font-size':12,fill:'var(--ink2)'});}
+  M.forEach(function(m,i){if(narrow&&i%2)return;txt(s,m,{x:x(i),y:H-6,'text-anchor':'middle','font-size':12,fill:'var(--ink2)'})});
+  var p=[],k;for(k=0;k<8;k++)p.push(x(k)+','+y(D[2026][k]));for(k=7;k>=0;k--)p.push(x(k)+','+y(D[2025][k]));
+  el('polygon',{points:p.join(' '),fill:'var(--gapfill)'},s);
+  el('path',{d:path(D[2018],x,y),fill:'none',stroke:'var(--pre)','stroke-width':2,'stroke-dasharray':'2 3','stroke-linecap':'round'},s);
+  el('path',{d:path(D[2019],x,y),fill:'none',stroke:'var(--pre)','stroke-width':2,'stroke-dasharray':'6 4','stroke-linecap':'round'},s);
+  [2024,2025,2026].forEach(function(yr){el('path',{d:path(D[yr],x,y),fill:'none',stroke:COL[yr],'stroke-width':yr==2026?2.5:2,'stroke-linejoin':'round','stroke-linecap':'round'},s)});
+  txt(s,'2026: 5.45%',{x:x(7)+(narrow?-4:8),y:y(5.45)-(narrow?12:8),'text-anchor':narrow?'middle':'start','font-size':13,'font-weight':700,fill:'var(--ink)'});
+  [[2025,5.91,4],[2024,5.74,14],[2019,4.86,4],[2018,4.51,8]].forEach(function(a){txt(s,String(a[0]),{x:x(11)+5,y:y(a[1])+a[2],'font-size':12,fill:'var(--ink)'})});
+  var cross=el('line',{y1:T,y2:T+ph,stroke:'var(--axis)','stroke-width':1,'stroke-dasharray':'3 3',visibility:'hidden'},s);
+  var dots=YS.map(function(yr){return el('circle',{r:4.5,fill:COL[yr],stroke:'var(--bg)','stroke-width':2,visibility:'hidden'},s)});
+  var hit=el('rect',{x:L-10,y:T,width:pw+20,height:ph,fill:'transparent'},s);
+  function mv(e){var q=pt(e),r=s.getBoundingClientRect();var idx=Math.max(0,Math.min(11,Math.round((q.clientX-r.left-L)/(pw/11))));
+    cross.setAttribute('x1',x(idx));cross.setAttribute('x2',x(idx));cross.setAttribute('visibility','visible');
+    YS.forEach(function(yr,j){var v=D[yr][idx];if(v==null){dots[j].setAttribute('visibility','hidden');return}dots[j].setAttribute('cx',x(idx));dots[j].setAttribute('cy',y(v));dots[j].setAttribute('visibility','visible')});
+    var h='<b>'+M[idx]+'</b>';[2026,2025,2024,2019,2018].forEach(function(yr){var v=D[yr][idx];if(v!=null)h+='<br>'+yr+': '+f2(v)+'%'});
+    if(D[2026][idx]!=null){var gp=D[2026][idx]-D[2025][idx];h+='<br>2026 vs 2025: '+(gp>=0?'+':'')+f2(gp)+' pts'}
+    showTip(q.clientX,q.clientY,h)}
+  hit.addEventListener('mousemove',mv);hit.addEventListener('touchstart',mv,{passive:true});hit.addEventListener('touchmove',mv,{passive:true});
+  hit.addEventListener('mouseleave',function(){cross.setAttribute('visibility','hidden');dots.forEach(function(d){d.setAttribute('visibility','hidden')});hideTip()});
+}
+
+function draw2(){
+  var box=document.getElementById('c2');box.innerHTML='';
+  var W=box.clientWidth,H=200,L=34,R=40,T=14,B=24,pw=W-L-R,ph=H-T-B,gmax=0.4,n=G.length,narrow=W<480;
+  var s=el('svg',{width:W,height:H,role:'img','aria-label':'Line chart of the year-on-year gap in sickness absence rate, August 2025 to August 2026'},box);
+  function x(i){return L+i*pw/(n-1)} function y(v){return T+ph-(v/gmax)*ph}
+  [0,0.1,0.2,0.3,0.4].forEach(function(g){el('line',{x1:L,x2:W-R,y1:y(g),y2:y(g),stroke:g?'var(--grid)':'var(--axis)','stroke-width':1},s);
+    txt(s,g.toFixed(1),{x:L-6,y:y(g)+4,'text-anchor':'end','font-size':12,fill:'var(--ink2)'})});
+  var step=narrow?4:2;
+  GL.forEach(function(l,i){if(i%step)return;txt(s,l.replace(' 20',' '),{x:x(i),y:H-6,'text-anchor':'middle','font-size':12,fill:'var(--ink2)'})});
+  el('path',{d:path(G,x,y),fill:'none',stroke:'var(--y26)','stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'},s);
+  G.forEach(function(v,i){el('circle',{cx:x(i),cy:y(v),r:4,fill:'var(--y26)',stroke:'var(--bg)','stroke-width':2},s)});
+  [[1,'+0.33',-10],[5,'+0.03',16],[12,'+0.38',-10]].forEach(function(a){txt(s,a[1],{x:x(a[0]),y:y(G[a[0]])+a[2],'text-anchor':'middle','font-size':12.5,fill:'var(--ink)'})});
+  var hit=el('rect',{x:L-10,y:T,width:pw+20,height:ph,fill:'transparent'},s);
+  function mv(e){var q=pt(e),r=s.getBoundingClientRect();var idx=Math.max(0,Math.min(n-1,Math.round((q.clientX-r.left-L)/(pw/(n-1)))));
+    showTip(q.clientX,q.clientY,'<b>'+GL[idx]+'</b><br>'+(G[idx]>=0?'+':'')+f2(G[idx])+' pts on a year earlier')}
+  hit.addEventListener('mousemove',mv);hit.addEventListener('touchstart',mv,{passive:true});hit.addEventListener('mouseleave',hideTip);
+}
+function drawAll(){hideTip();draw1();draw2()}
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(drawAll,100)});
+drawAll();
+})();
+</script>
+</body>
+</html>
