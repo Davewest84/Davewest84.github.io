@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winter UEC Tracker</title>
+<style>
+:root{--surface:#fff;--page:#f9f9f9;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#8a8a8a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface:#191919;--page:#0b0b0b;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#8f8f8f}}
+:root[data-theme="dark"]{--surface:#191919;--page:#0b0b0b;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#8f8f8f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 Calibri,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--ink2);margin:0 0 20px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 18px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:16px}
+@media (max-width:600px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border-radius:10px;padding:16px 16px 12px;position:relative}
+.card h2{font-size:17px;margin:0}
+.card .ds{color:var(--ink2);font-size:13px;margin:2px 0 8px}
+.card .note{color:var(--ink2);font-size:12.5px;margin:8px 0 0}
+.tog{display:flex;gap:6px;margin:0 0 6px}
+.tog button{font:inherit;font-size:13px;padding:2px 10px;border-radius:999px;border:1px solid var(--axis);background:none;color:var(--ink2);cursor:pointer}
+.tog button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+svg{width:100%;height:auto;display:block;overflow:visible}
+svg text{fill:var(--ink2);font-size:11.5px}
+.tip{position:absolute;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--axis);border-radius:6px;padding:6px 9px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;white-space:nowrap;z-index:5}
+.tip b{display:block;margin-bottom:2px}
+.tip i{display:inline-block;width:10px;height:3px;margin-right:6px;vertical-align:middle}
+details{margin-top:6px;font-size:12.5px}
+details table{border-collapse:collapse;margin-top:4px}
+details td,details th{padding:2px 8px;text-align:right;border-bottom:1px solid var(--grid)}
+details th:first-child,details td:first-child{text-align:left}
+.src{color:var(--ink2);font-size:12.5px;margin-top:24px}
+</style></head><body><main>
+<h1>Winter tracker: this year against last two and 2019/20</h1>
+<p class="sub">England. Monthly figures run April to March; weekly winter sitrep figures are daily averages for each week (Monday to Sunday). Published data to 10 December 2026.</p>
+<div class="legend" id="legend"></div>
+<div class="grid" id="grid"></div>
+<p class="src">Sources: NHS England monthly A&amp;E attendances and emergency admissions (November 2026); Supplementary ECDS analysis (12 hours from arrival, type 1 and 2); AmbSYS (to November 2026); RTT overview timeseries incl. estimates for missing trusts (October 2026); UEC daily sitrep ambulance collection, winter 2019/20 acute sitrep; discharge delays acute situation report. All Y-axes start at zero.</p>
+</main>
+<script>
+const D={"ae4": {"2019/20": {"4": 77.14, "5": 79.08, "6": 78.8, "7": 78.93, "8": 78.33, "9": 77.0, "10": 74.46, "11": 71.33, "12": 68.63, "1": 71.17, "2": 72.97, "3": 76.34}, "2024/25": {"4": 60.43, "5": 59.68, "6": 60.51, "7": 61.36, "8": 62.54, "9": 59.8, "10": 58.09, "11": 56.98, "12": 55.33, "1": 57.72, "2": 58.35, "3": 60.92}, "2025/26": {"4": 60.22, "5": 61.21, "6": 61.72, "7": 63.09, "8": 62.02, "9": 61.08, "10": 60.13, "11": 60.35, "12": 59.62, "1": 57.32, "2": 59.38, "3": 64.09}, "2026/27": {"4": 63.85, "5": 61.86, "6": 61.21, "7": 61.68, "8": 61.11, "9": 60.58, "10": 60.15, "11": 59.07}}, "ae4all": {"2019/20": {"4": 85.13, "5": 86.63, "6": 86.37, "7": 86.49, "8": 86.29, "9": 85.24, "10": 83.64, "11": 81.44, "12": 79.81, "1": 81.68, "2": 82.79, "3": 84.28}, "2024/25": {"4": 74.49, "5": 73.96, "6": 74.59, "7": 75.22, "8": 76.33, "9": 74.22, "10": 73.08, "11": 72.18, "12": 71.12, "1": 73.01, "2": 73.46, "3": 74.98}, "2025/26": {"4": 74.78, "5": 75.4, "6": 75.56, "7": 76.41, "8": 75.88, "9": 75.05, "10": 74.19, "11": 74.22, "12": 73.84, "1": 72.45, "2": 74.06, "3": 77.11}, "2026/27": {"4": 76.94, "5": 75.7, "6": 75.03, "7": 75.37, "8": 75.07, "9": 74.36, "10": 73.97, "11": 73.0}}, "t12": {"2024/25": {"4": 10.3, "5": 10.1, "6": 9.7, "7": 9.2, "8": 8.6, "9": 10.1, "10": 11.3, "11": 10.9, "12": 12.3, "1": 12.9, "2": 11.4, "3": 9.9}, "2025/26": {"4": 10.1, "5": 9.4, "6": 8.9, "7": 8.3, "8": 8.9, "9": 9.8, "10": 10.7, "11": 10.2, "12": 10.5, "1": 13.1, "2": 11.3, "3": 9.0}, "2026/27": {"4": 9.3, "5": 9.7, "6": 9.8, "7": 9.6, "8": 9.7, "9": 10.1, "10": 10.7, "11": 10.9}}, "t12n": {"2024/25": {"4": 143133, "5": 151956, "6": 138770, "7": 134392, "8": 115778, "9": 140971, "10": 167566, "11": 160954, "12": 181783, "1": 178318, "2": 148313, "3": 146602}, "2025/26": {"4": 144084, "5": 139881, "6": 128925, "7": 123077, "8": 126344, "9": 144114, "10": 161944, "11": 152351, "12": 154018, "1": 193597, "2": 150787, "3": 138130}, "2026/27": {"4": 137477, "5": 149941, "6": 152205, "7": 151853, "8": 144659, "9": 157940, "10": 172331, "11": 174077}}, "rtt18": {"2019/20": {"4": 86.15, "5": 86.49, "6": 85.97, "7": 85.47, "8": 84.67, "9": 84.48, "10": 84.36, "11": 84.07, "12": 83.39, "1": 83.2, "2": 82.9, "3": 79.55}, "2024/25": {"4": 58.24, "5": 59.09, "6": 58.88, "7": 58.82, "8": 58.26, "9": 58.51, "10": 58.93, "11": 59.15, "12": 58.94, "1": 58.86, "2": 59.18, "3": 59.78}, "2025/26": {"4": 59.73, "5": 60.93, "6": 61.53, "7": 61.28, "8": 61.03, "9": 61.8, "10": 61.76, "11": 61.77, "12": 61.51, "1": 61.49, "2": 62.59, "3": 65.3}, "2026/27": {"4": 64.97, "5": 65.57, "6": 65.83, "7": 65.4, "8": 65.21, "9": 65.85, "10": 65.8}}, "rtt52": {"2019/20": {"4": 1270, "5": 1255, "6": 1312, "7": 1264, "8": 1468, "9": 1537, "10": 1553, "11": 1630, "12": 1699, "1": 1875, "2": 1845, "3": 3329}, "2024/25": {"4": 302589, "5": 307500, "6": 302693, "7": 290326, "8": 282664, "9": 249024, "10": 234914, "11": 221567, "12": 200402, "1": 198828, "2": 193525, "3": 180243}, "2025/26": {"4": 190023, "5": 196839, "6": 191755, "7": 191213, "8": 190499, "9": 180329, "10": 172556, "11": 156483, "12": 140508, "1": 135657, "2": 122668, "3": 94404}, "2026/27": {"4": 99781, "5": 104734, "6": 105711, "7": 111379, "8": 113339, "9": 116353, "10": 119966}}, "amb30": {"2019/20": [["2019-12-02", 2085.6, 7], ["2019-12-09", 2322.0, 7], ["2019-12-16", 2517.0, 7], ["2019-12-23", 2041.3, 7], ["2019-12-30", 2607.3, 7], ["2020-01-06", 2236.0, 7], ["2020-01-13", 1773.0, 7], ["2020-01-20", 1480.6, 7], ["2020-01-27", 1977.1, 7], ["2020-02-03", 1657.9, 7], ["2020-02-10", 1683.3, 7], ["2020-02-17", 1641.1, 7], ["2020-02-24", 1724.9, 7]], "2024/25": [["2024-11-25", 4662.1, 7], ["2024-12-02", 4599.0, 7], ["2024-12-09", 4510.6, 7], ["2024-12-16", 4897.6, 7], ["2024-12-23", 4338.9, 7], ["2024-12-30", 5543.9, 7], ["2025-01-06", 4362.9, 7], ["2025-01-13", 3749.9, 7], ["2025-01-20", 4068.1, 7], ["2025-01-27", 4166.6, 7], ["2025-02-03", 3619.0, 7], ["2025-02-10", 3780.3, 7], ["2025-02-17", 4219.0, 7], ["2025-02-24", 4041.1, 7], ["2025-03-03", 3654.0, 7], ["2025-03-10", 3587.4, 7], ["2025-03-17", 3634.0, 7], ["2025-03-24", 3473.1, 7]], "2025/26": [["2025-11-24", 4075.6, 7], ["2025-12-01", 4350.6, 7], ["2025-12-08", 3755.6, 7], ["2025-12-15", 3018.6, 7], ["2025-12-22", 2441.9, 7], ["2025-12-29", 4610.1, 7], ["2026-01-05", 4939.7, 7], ["2026-01-12", 4351.7, 7], ["2026-01-19", 4087.4, 7], ["2026-01-26", 3991.3, 7], ["2026-02-02", 3814.9, 7], ["2026-02-09", 3824.6, 7], ["2026-02-16", 3294.6, 7], ["2026-02-23", 3679.1, 7], ["2026-03-02", 2931.1, 7], ["2026-03-09", 2688.6, 7], ["2026-03-16", 3049.1, 7], ["2026-03-23", 3055.1, 7]], "2026/27": [["2026-11-23", 4482.4, 7], ["2026-11-30", 4788.3, 7]]}, "amb60": {"2019/20": [["2019-12-02", 454.1, 7], ["2019-12-09", 638.4, 7], ["2019-12-16", 712.9, 7], ["2019-12-23", 514.0, 7], ["2019-12-30", 775.3, 7], ["2020-01-06", 599.9, 7], ["2020-01-13", 368.4, 7], ["2020-01-20", 272.9, 7], ["2020-01-27", 418.6, 7], ["2020-02-03", 323.6, 7], ["2020-02-10", 305.7, 7], ["2020-02-17", 283.7, 7], ["2020-02-24", 344.3, 7]], "2024/25": [["2024-11-25", 2115.0, 7], ["2024-12-02", 2096.0, 7], ["2024-12-09", 1871.4, 7], ["2024-12-16", 2159.1, 7], ["2024-12-23", 1747.0, 7], ["2024-12-30", 2793.4, 7], ["2025-01-06", 1843.6, 7], ["2025-01-13", 1288.7, 7], ["2025-01-20", 1467.3, 7], ["2025-01-27", 1613.0, 7], ["2025-02-03", 1181.9, 7], ["2025-02-10", 1251.1, 7], ["2025-02-17", 1586.3, 7], ["2025-02-24", 1493.4, 7], ["2025-03-03", 1182.1, 7], ["2025-03-10", 1179.9, 7], ["2025-03-17", 1182.0, 7], ["2025-03-24", 1127.6, 7]], "2025/26": [["2025-11-24", 1368.6, 7], ["2025-12-01", 1591.6, 7], ["2025-12-08", 1167.9, 7], ["2025-12-15", 724.9, 7], ["2025-12-22", 479.9, 7], ["2025-12-29", 1686.4, 7], ["2026-01-05", 1954.7, 7], ["2026-01-12", 1597.6, 7], ["2026-01-19", 1383.3, 7], ["2026-01-26", 1284.0, 7], ["2026-02-02", 1177.4, 7], ["2026-02-09", 1216.9, 7], ["2026-02-16", 936.0, 7], ["2026-02-23", 1106.4, 7], ["2026-03-02", 743.1, 7], ["2026-03-09", 569.3, 7], ["2026-03-16", 722.1, 7], ["2026-03-23", 793.7, 7]], "2026/27": [["2026-11-23", 1545.7, 7], ["2026-11-30", 1785.4, 7]]}, "nctr": {"2024/25": [["2024-11-25", 11969.0, 7], ["2024-12-02", 12234.3, 7], ["2024-12-09", 12474.7, 7], ["2024-12-16", 12087.6, 7], ["2024-12-23", 10837.3, 7], ["2024-12-30", 12591.4, 7], ["2025-01-06", 13585.4, 7], ["2025-01-13", 13709.9, 7], ["2025-01-20", 13426.4, 7], ["2025-01-27", 13775.7, 7], ["2025-02-03", 14086.7, 7], ["2025-02-10", 13766.6, 7], ["2025-02-17", 13017.3, 7], ["2025-02-24", 13429.6, 7], ["2025-03-03", 13740.0, 7], ["2025-03-10", 13643.4, 7], ["2025-03-17", 13387.9, 7], ["2025-03-24", 13166.1, 7]], "2025/26": [["2025-11-24", 13232.3, 7], ["2025-12-01", 12953.6, 7], ["2025-12-08", 12727.4, 7], ["2025-12-15", 12909.3, 7], ["2025-12-22", 11494.3, 7], ["2025-12-29", 12687.7, 7], ["2026-01-05", 13445.0, 7], ["2026-01-12", 13683.4, 7], ["2026-01-19", 14004.6, 7], ["2026-01-26", 13713.7, 7], ["2026-02-02", 13660.3, 7], ["2026-02-09", 13250.7, 7], ["2026-02-16", 13820.3, 7], ["2026-02-23", 13777.9, 7], ["2026-03-02", 13966.9, 7], ["2026-03-09", 13595.4, 7], ["2026-03-16", 13037.6, 7], ["2026-03-23", 12906.7, 7]], "2026/27": [["2026-11-23", 14200.4, 7], ["2026-11-30", 13830.9, 7]]}, "nctr_missing": {"2024/25": [0, 1, 2, 3, 4, 5, 6], "2025/26": [0, 1, 2, 3, 4, 5], "2026/27": [0, 2]}, "cat2": {"2019/20": {"4": 21.5, "5": 21.0, "6": 22.5, "7": 23.3, "8": 21.3, "9": 22.4, "10": 23.8, "11": 25.9, "12": 27.9, "1": 20.9, "2": 22.1, "3": 32.1}, "2024/25": {"4": 30.4, "5": 32.7, "6": 34.6, "7": 33.4, "8": 27.4, "9": 36.0, "10": 42.2, "11": 42.4, "12": 47.4, "1": 35.6, "2": 31.4, "3": 28.6}, "2025/26": {"4": 27.5, "5": 27.8, "6": 29.6, "7": 28.6, "8": 27.0, "9": 30.8, "10": 32.6, "11": 32.8, "12": 32.7, "1": 35.1, "2": 28.9, "3": 26.3}, "2026/27": {"4": 24.4, "5": 29.1, "6": 32.5, "7": 29.8, "8": 28.9, "9": 31.3, "10": 32.8, "11": 36.9}}};
+const YEARS=[["2026/27","--s1",3,""],["2025/26","--s2",2,""],["2024/25","--s3",2,""],["2019/20","--s4",2,"5 4"]];
+const MONTHS=["Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar"];
+const MNUM=[4,5,6,7,8,9,10,11,12,1,2,3];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+document.getElementById("legend").innerHTML=YEARS.map(([y,c,w,d])=>`<span><i style="border-top-color:var(${c});border-top-width:${w}px;border-top-style:${d?'dashed':'solid'}"></i>${y}</span>`).join("");
+
+function monthly(obj){const o={};for(const [y] of YEARS){const s=obj[y];if(!s)continue;o[y]=MNUM.map((m,i)=>s[m]!=null?{x:i,v:s[m],lab:MONTHS[i]+" "+(m>=4?y.slice(0,4):"20"+y.slice(5))}:null).filter(Boolean);}return o}
+function weekly(obj){const o={};for(const [y] of YEARS){const s=obj[y];if(!s)continue;const y0=+y.slice(0,4);const base=Date.UTC(y0,10,1);
+ o[y]=s.map(([d,v,n])=>{const t=Date.parse(d);return{x:(t-base)/864e5+3,v,lab:"w/c "+new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})+(n<7?` (${n} days)`:"")}})}return o}
+const fmtN=v=>Math.round(v).toLocaleString("en-GB");
+const WT=[["Nov",0],["Dec",30],["Jan",61],["Feb",92],["Mar",120],["Apr",151]];
+
+const charts=[
+ {id:"ae4",t:"A&E four-hour performance, type 1",ds:"% of type 1 attendances admitted, transferred or discharged within four hours, monthly",
+  views:[{k:"%",data:monthly(D.ae4),fmt:v=>v.toFixed(1)+"%",max:100}],kind:"m",
+  note:"2019/20 is on the pre-August 2020 attendance definition (booked appointments were added to the count from August 2020), so it is not quite like for like."},
+ {id:"ae4all",t:"A&E four-hour performance, all types",ds:"% of all A&E attendances (types 1, 2 and 3) admitted, transferred or discharged within four hours, monthly",
+  views:[{k:"%",data:monthly(D.ae4all),fmt:v=>v.toFixed(1)+"%",max:100}],kind:"m",
+  note:"Includes type 3 units (urgent treatment centres, minor injury units), so it runs well above type 1. 2019/20 is on the pre-August 2020 attendance definition, so it is not quite like for like."},
+ {id:"t12",t:"12-hour waits from arrival",ds:"Type 1 and 2 A&E attendances spending more than 12 hours from arrival, monthly (ECDS)",
+  views:[{k:"% of attendances",data:monthly(D.t12),fmt:v=>v.toFixed(1)+"%"},{k:"Number",data:monthly(D.t12n),fmt:fmtN}],kind:"m",
+  note:"No 2019/20 line: NHS England's ECDS 12-hours-from-arrival series starts February 2023. Figures come from a monthly cohort of providers with complete data, which widened in October 2025, so the number is less stable than the percentage. April 2023 to March 2025 was revised in May 2025. Latest month is provisional."},
+ {id:"cat2",t:"Category 2 ambulance response time",ds:"Mean response time to category 2 calls (minutes), monthly (AmbSYS)",
+  views:[{k:"Mean",data:monthly(D.cat2),fmt:v=>{const m=Math.floor(v),s=Math.round((v-m)*60);return m+":"+String(s).padStart(2,"0")+" min"}}],kind:"m",
+  note:"Planning guidance for 2025/26 set a 30-minute average (18 minutes is the constitutional standard). AmbSYS month runs to November 2026."},
+ {id:"amb",t:"Ambulance handover delays",ds:"Handovers delayed beyond the threshold, daily average for each week of the winter sitrep",
+  views:[{k:"Over 60 mins",data:weekly(D.amb60),fmt:fmtN},{k:"Over 30 mins",data:weekly(D.amb30),fmt:fmtN}],kind:"w",
+  note:"2024/25 onwards: daily ambulance collection, reported by ambulance trusts (2024/25 excludes Isle of Wight). 2019/20: acute trust winter sitrep, hospital-reported (30-60 and over-60-minute delays summed for 'over 30'). Different collections, so treat the 2019/20 comparison as indicative."},
+ {id:"nctr",t:"Discharge delays",ds:"Patients remaining in hospital who no longer meet the criteria to reside, daily average for each week (acute trusts with type 1 A&E)",
+  views:[{k:"Patients",data:weekly(D.nctr),fmt:fmtN}],kind:"w",
+  note:"No 2019/20 line: the criteria-to-reside collection began in April 2020. Up to 6 trusts missing on some days in 2024/25 and 5 in 2025/26; up to 2 so far in 2026/27."},
+ {id:"rtt52",t:"RTT: 52-week waiters",ds:"Incomplete pathways waiting more than 52 weeks, incl. estimates for missing trusts, monthly",
+  views:[{k:"Number",data:monthly(D.rtt52),fmt:fmtN}],kind:"m",
+  note:"2019/20 sat at 1,000-3,000 a month, so its line hugs the axis on this scale."},
+ {id:"rtt18",t:"RTT: % within 18 weeks",ds:"Incomplete pathways waiting under 18 weeks, incl. estimates for missing trusts, monthly",
+  views:[{k:"%",data:monthly(D.rtt18),fmt:v=>v.toFixed(1)+"%",max:100}],kind:"m",
+  note:"Latest month is October 2026."}
+];
+
+function nice(m){const p=Math.pow(10,Math.floor(Math.log10(m)));for(const s of[1,1.5,2,2.5,3,4,5,6,8,10])if(s*p>=m)return s*p}
+function draw(card,c,view){
+ const W=520,H=270,L=52,R=16,T=12,B=28,svg=card.querySelector("svg");
+ const series=view.data;const all=Object.values(series).flat();
+ const ymax=view.max||nice(Math.max(...all.map(p=>p.v))*1.08);
+ const xmax=c.kind=="m"?11:151,xmin=c.kind=="m"?0:0;
+ const X=x=>L+(x-xmin)/(xmax-xmin)*(W-L-R),Y=v=>T+(1-v/ymax)*(H-T-B);
+ let g="";const nt=5;
+ for(let i=0;i<=nt;i++){const v=ymax*i/nt;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${i?'--grid':'--axis'})"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${view.fmt(v).replace(/\.0%$/,"%").replace(/:00 min/," min")}</text>`}
+ if(c.kind=="m")MONTHS.forEach((m,i)=>g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${m}</text>`);
+ else WT.forEach(([m,d])=>{g+=`<line x1="${X(d)}" x2="${X(d)}" y1="${H-B}" y2="${H-B+4}" stroke="var(--axis)"/><text x="${X(d)+4}" y="${H-8}">${m}</text>`});
+ for(const [y,col,w,dash] of [...YEARS].reverse()){const s=series[y];if(!s||!s.length)continue;
+  const d=s.map((p,i)=>(i?"L":"M")+X(p.x).toFixed(1)+","+Y(p.v).toFixed(1)).join("");
+  g+=`<path d="${d}" fill="none" stroke="var(--surface)" stroke-width="${w+3}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="var(${col})" stroke-width="${w}" stroke-dasharray="${dash}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(y=="2026/27"){const p=s[s.length-1];g+=`<circle cx="${X(p.x)}" cy="${Y(p.v)}" r="4.5" fill="var(${col})" stroke="var(--surface)" stroke-width="2"/>`}}
+ g+=`<line class="xh" y1="${T}" y2="${H-B}" stroke="var(--axis)" style="display:none"/><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" class="hit"/>`;
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=g;
+ const tip=card.querySelector(".tip"),xh=svg.querySelector(".xh"),hit=svg.querySelector(".hit");
+ hit.onmousemove=e=>{const r=svg.getBoundingClientRect();const sx=(e.clientX-r.left)/r.width*W;const xv=xmin+(sx-L)/(W-L-R)*(xmax-xmin);
+  let rows=[],cx=null;
+  for(const [y,col] of YEARS){const s=series[y];if(!s)continue;let best=null;for(const p of s)if(!best||Math.abs(p.x-xv)<Math.abs(best.x-xv))best=p;
+   if(best&&Math.abs(best.x-xv)<=(c.kind=="m"?0.5:4)){rows.push(`<div><i style="background:var(${col})"></i>${best.lab}: <b style="display:inline">${view.fmt(best.v)}</b></div>`);if(cx==null)cx=best.x}}
+  if(!rows.length){tip.style.display="none";xh.style.display="none";return}
+  xh.setAttribute("x1",X(cx));xh.setAttribute("x2",X(cx));xh.style.display="";
+  tip.innerHTML=rows.join("");tip.style.display="block";
+  const cr=card.getBoundingClientRect();let lx=e.clientX-cr.left+14;if(lx+tip.offsetWidth>cr.width-8)lx=e.clientX-cr.left-tip.offsetWidth-14;
+  tip.style.left=lx+"px";tip.style.top=(e.clientY-cr.top+10)+"px"};
+ hit.onmouseleave=()=>{tip.style.display="none";xh.style.display="none"};
+ // table
+ const keys=c.kind=="m"?MONTHS.map((m,i)=>[m,i]):null;
+ let tb="<table><tr><th></th>"+YEARS.filter(([y])=>series[y]).map(([y])=>`<th>${y}</th>`).join("")+"</tr>";
+ if(c.kind=="m")keys.forEach(([m,i])=>{tb+=`<tr><td>${m}</td>`+YEARS.filter(([y])=>series[y]).map(([y])=>{const p=series[y].find(p=>p.x==i);return`<td>${p?view.fmt(p.v):"–"}</td>`}).join("")+"</tr>"});
+ else{const n=Math.max(...YEARS.filter(([y])=>series[y]).map(([y])=>series[y].length));for(let i=0;i<n;i++){tb+=`<tr><td>Week ${i+1}</td>`+YEARS.filter(([y])=>series[y]).map(([y])=>{const p=series[y][i];return`<td>${p?p.lab.replace("w/c ","")+": "+view.fmt(p.v):"–"}</td>`}).join("")+"</tr>"}}
+ card.querySelector("details div").innerHTML=tb+"</table>";
+}
+const grid=document.getElementById("grid");
+for(const c of charts){const el=document.createElement("section");el.className="card";
+ el.innerHTML=`<h2>${c.t}</h2><p class="ds">${c.ds}</p>${c.views.length>1?`<div class="tog">${c.views.map((v,i)=>`<button aria-pressed="${!i}">${v.k}</button>`).join("")}</div>`:""}<svg role="img" aria-label="${c.t}"></svg><div class="tip"></div><p class="note">${c.note}</p><details><summary>Data table</summary><div></div></details>`;
+ grid.appendChild(el);draw(el,c,c.views[0]);
+ el.querySelectorAll(".tog button").forEach((b,i)=>b.onclick=()=>{el.querySelectorAll(".tog button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw(el,c,c.views[i])});}
+</script></body></html>
