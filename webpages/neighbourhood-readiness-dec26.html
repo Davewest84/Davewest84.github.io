@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neighbourhood health readiness</title>
+<style>html,body{margin:0;padding:0;background:#fff;font-family:Georgia,"Times New Roman",serif}body{padding:4px 2px}</style>
+</head><body>
+<div id="nhr-table">
+<style>
+#nhr-table{font-family:inherit;color:#0b0b0b;max-width:100%}
+#nhr-table *{box-sizing:border-box}
+#nhr-table h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+#nhr-table .nhr-lede{margin:0 0 12px;color:#5c5c5c;font-size:15px}
+#nhr-table .nhr-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:2px solid #0b0b0b}
+#nhr-table table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;font-variant-numeric:tabular-nums;margin:0}
+#nhr-table th,#nhr-table td{padding:8px 10px;border:0;border-bottom:1px solid #e3e3e3;text-align:center;white-space:nowrap;background:#fff}
+#nhr-table thead th{font-weight:600;font-size:12.5px;line-height:1.25;white-space:normal;min-width:88px;vertical-align:bottom;cursor:pointer;user-select:none}
+#nhr-table thead th:focus-visible{outline:2px solid #0b0b0b;outline-offset:-2px}
+#nhr-table thead th::after{content:"\00a0\21C5";opacity:.4;font-weight:400}
+#nhr-table thead th[aria-sort=descending]::after{content:"\00a0\2193";opacity:1}
+#nhr-table thead th[aria-sort=ascending]::after{content:"\00a0\2191";opacity:1}
+#nhr-table .rk,#nhr-table .sys{position:sticky;z-index:1}
+#nhr-table .rk{left:0;width:48px;min-width:48px;text-align:left;color:#5c5c5c}
+#nhr-table .sys{left:48px;width:230px;min-width:230px;text-align:left;white-space:normal;font-weight:600;border-right:2px solid #0b0b0b}
+#nhr-table thead .rk,#nhr-table thead .sys{z-index:2}
+#nhr-table td.t{font-weight:600;font-size:15px}
+#nhr-table .nhr-foot{color:#5c5c5c;font-size:13px;margin-top:10px}
+#nhr-table .nhr-foot p{margin:0 0 6px}
+#nhr-table .nhr-key{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#nhr-table .nhr-key i{display:inline-block;width:120px;height:12px;background:linear-gradient(90deg,rgba(184,245,208,0),rgba(184,245,208,.85))}
+@media(max-width:600px){#nhr-table .sys{width:140px;min-width:140px;font-size:13px}#nhr-table thead th{min-width:76px}#nhr-table table{font-size:13px}}
+</style>
+<h2>Neighbourhood health readiness</h2>
+<p class="nhr-lede">Self-assessed stage 1 readiness scores, out of 10 per requirement and 100 overall.</p>
+<div class="nhr-scroll"><table><thead><tr class="nhr-hd"></tr></thead><tbody class="nhr-bd"></tbody></table></div>
+<div class="nhr-foot">
+<p style="margin:0 0 8px">Source: NHS England single-page summaries of each system&#39;s neighbourhood health readiness, autumn 2026. Analysis by <em>HSJ</em>.</p>
+<div class="nhr-key"><span>0</span><i></i><span>10</span></div>
+</div>
+<script>
+(function(){
+var root=document.getElementById('nhr-table');
+var cols=[['Avoiding hospital admissions','Reduce non-elective admissions via urgent community response and reablement'],['GP access','Reduce variation and improve access to general practice'],['Neighbourhood boundaries agreed','Neighbourhood footprints agreed'],['Integrated teams and budgets','Integrated neighbourhood teams for high-priority cohorts; devolved budgets'],['Outpatient and planned care','Neighbourhood approach to elective pathways'],['Community waiting times','18-week community waits; eliminate 52-week waits'],['Pooled council funding','Better Care Fund pooled funding plans confirmed with local authorities'],['GP and hospital joint working','Primary and secondary care interface (red tape challenge)'],['Clear responsibility for delivery','Organisational ownership of planned deliverables'],['Data sharing','Data-sharing arrangements for patient identification']];
+var data=[['1','Hampshire and Isle of Wight',[6.5,8,6.5,8,6,7,6.5,6.5,7,6.25],68.25],['2','Coventry and Warwickshire / Herefordshire and Worcestershire',[7,10,8,9,3,4,5,5,7,5],63],['3','West Yorkshire',[4.8,8,7.6,7.8,4.4,5.2,6.6,5.6,6.2,6.4],62.6],['4','North East London',[6.7,10,6.4,7.5,5.8,4,7,5.5,2.8,6],62],['5','Humber and North Yorkshire',[6,9,5,7,4,6,7,8,3,6],61],['6','South East London',[5,7,5,7,7,7,6,5,6,5],60],['7','North East and North Cumbria',[7,9,7,6,2,4,8,3,4,5],55],['8','Thames Valley',[6.5,4,6.5,4,5.25,5,6.75,4.25,5.25,6.5],54],['9','Kent and Medway',[7,6,4,8,2,8,3,4,5,4],51],['10','Birmingham and Solihull / Black Country',[7,5,6,3,4,5,7,4,3,5],49],['11','South Yorkshire',[8.25,5.5,3.5,5.5,2.75,4.5,6,3.25,3,6],48.25],['12','Greater Manchester',[5,5,7,5,3,3,7,3,4,6],47],['13','South West London',[3,4,3,7,4,2,7,6,4,4],44],['14','Norfolk and Suffolk',[6.6,8,4.8,4.4,1.8,3,3.2,4.4,2,5.6],43.8],['=15','Cheshire and Merseyside',[4,8,6,4.5,1.5,2,4.5,2,3.5,6],42],['=15','West and North London',[8,5,2,6,4,1,3,2,6,5],42],['17','Shropshire, Telford and Wrekin / Staffordshire and Stoke-on-Trent',[4,8,2,5,1,5,6,2,5,2],40],['18','Derby and Derbyshire / Lincolnshire / Nottingham and Nottinghamshire',[5,5,3,4,3,1,4,5,3,4],39],['19','Surrey and Sussex',[3,6,4,4,2,2,4,4,4,4],37],['=20','Essex',[4,7,6,2,0,1,5,5,3,3],36],['=20','Gloucestershire / Bristol, North Somerset and South Gloucestershire',[3,7.5,3,2,3.5,3,5.25,3.5,1,4.25],36],['=20','Bath and North East Somerset, Swindon and Wiltshire / Dorset / Somerset',[4.8,7.5,3.3,3,2.2,3,4,2,2.7,3.2],36],['23','Lancashire and South Cumbria',[2,4,1,6,2,5,4,7,1,3],35],['24','Leicester, Leicestershire and Rutland / Northamptonshire',[3,4,6,2,2,4,4,3,2,3],33]];
+var rows=data.map(function(r,i){return {rank:r[0],ord:i,name:r[1],s:r[2],t:r[3]};});
+function esc(v){return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(v){return String(Math.round(v*100)/100);}
+function shade(v,max){var a=(v/max*0.85).toFixed(2);return 'background:linear-gradient(rgba(184,245,208,'+a+'),rgba(184,245,208,'+a+')),#fff';}
+var hd=root.querySelector('.nhr-hd'),bd=root.querySelector('.nhr-bd'),key='t',dir=-1;
+var heads=[['rank','Rank','rk',''],['name','System','sys','']].concat(cols.map(function(c,i){return ['s'+i,c[0],'',c[1]];}),[['t','Total (out of 100)','','Stage 1 overall score as stated in the summary']]);
+function val(r,k){return k==='rank'?r.ord:k==='name'?r.name:k==='t'?r.t:r.s[+k.slice(1)];}
+function head(){hd.innerHTML=heads.map(function(h){return '<th scope="col" tabindex="0" data-k="'+h[0]+'" class="'+h[2]+'" title="'+esc(h[3])+'" aria-sort="'+(h[0]===key?(dir<0?'descending':'ascending'):'none')+'">'+esc(h[1])+'</th>';}).join('');}
+function body(){var s=rows.slice().sort(function(a,b){var x=val(a,key),y=val(b,key);if(typeof x==='string')return dir*x.localeCompare(y);return dir*(x-y)||a.ord-b.ord;});
+bd.innerHTML=s.map(function(r){return '<tr><td class="rk">'+esc(r.rank)+'</td><th scope="row" class="sys">'+esc(r.name)+'</th>'+r.s.map(function(v){return '<td style="'+shade(v,10)+'">'+fmt(v)+'</td>';}).join('')+'<td class="t" style="'+shade(r.t,100)+'">'+fmt(r.t)+'</td></tr>';}).join('');}
+function sortBy(k){if(k===key)dir=-dir;else{key=k;dir=(k==='name'||k==='rank')?1:-1;}head();body();}
+hd.addEventListener('click',function(e){var th=e.target.closest('th');if(th)sortBy(th.getAttribute('data-k'));});
+hd.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var th=e.target.closest('th');if(th){e.preventDefault();sortBy(th.getAttribute('data-k'));}}});
+head();body();
+})();
+</script>
+</div>
+</body></html>
