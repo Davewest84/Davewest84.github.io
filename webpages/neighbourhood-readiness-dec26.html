@@ -26,6 +26,7 @@
 #nhr-table .nhr-foot p{margin:0 0 6px}
 #nhr-table .nhr-key{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 #nhr-table .nhr-key i{display:inline-block;width:120px;height:12px;background:linear-gradient(90deg,#f3b3ad,#fbd98f,#a9dfb9)}
+#nhr-table tr.nd th,#nhr-table tr.nd td{color:#C90C0F}
 @media(max-width:600px){#nhr-table .sys{width:140px;min-width:140px;font-size:13px}#nhr-table thead th{min-width:76px}#nhr-table table{font-size:13px}}
 </style>
 <h2>Neighbourhood health readiness</h2>
@@ -49,7 +50,7 @@ var heads=[['rank','Rank','rk',''],['name','System','sys','']].concat(cols.map(f
 function val(r,k){return k==='rank'?r.ord:k==='name'?r.name:k==='t'?r.t:r.s[+k.slice(1)];}
 function head(){hd.innerHTML=heads.map(function(h){return '<th scope="col" tabindex="0" data-k="'+h[0]+'" class="'+h[2]+'" title="'+esc(h[3])+'" aria-sort="'+(h[0]===key?(dir<0?'descending':'ascending'):'none')+'">'+esc(h[1])+'</th>';}).join('');}
 function body(){var s=rows.slice().sort(function(a,b){var x=val(a,key),y=val(b,key);if(typeof x==='string')return dir*x.localeCompare(y);return dir*(x-y)||a.ord-b.ord;});
-bd.innerHTML=s.map(function(r){return '<tr><td class="rk">'+esc(r.rank)+'</td><th scope="row" class="sys">'+esc(r.name)+'</th>'+r.s.map(function(v){return '<td style="'+shade(v,10)+'">'+fmt(v)+'</td>';}).join('')+'<td class="t" style="'+shade(r.t,100)+'">'+fmt(r.t)+'</td></tr>';}).join('');}
+bd.innerHTML=s.map(function(r){return '<tr><td class="rk">'+esc(r.rank)+'</td><th scope="row" class="sys">'+esc(r.name)+'</th>'+r.s.map(function(v){return '<td style="'+shade(v,10)+'">'+fmt(v)+'</td>';}).join('')+'<td class="t" style="'+shade(r.t,100)+'">'+fmt(r.t)+'</td></tr>';}).join('')+['Central East','Devon and Cornwall'].map(function(n){return '<tr class="nd"><td class="rk">-</td><th scope="row" class="sys">'+esc(n)+'</th>'+cols.map(function(){return '<td>-</td>';}).join('')+'<td class="t">-</td></tr>';}).join('');}
 function sortBy(k){if(k===key)dir=-dir;else{key=k;dir=(k==='name'||k==='rank')?1:-1;}head();body();}
 hd.addEventListener('click',function(e){var th=e.target.closest('th');if(th)sortBy(th.getAttribute('data-k'));});
 hd.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var th=e.target.closest('th');if(th){e.preventDefault();sortBy(th.getAttribute('data-k'));}}});
