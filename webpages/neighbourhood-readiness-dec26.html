@@ -11,8 +11,8 @@
 #nhr-table .nhr-lede{margin:0 0 12px;color:#5c5c5c;font-size:15px}
 #nhr-table .nhr-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-top:2px solid #0b0b0b}
 #nhr-table table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;font-variant-numeric:tabular-nums;margin:0}
-#nhr-table th,#nhr-table td{padding:8px 10px;border:0;border-bottom:1px solid #e3e3e3;text-align:center;white-space:nowrap;background:#fff}
-#nhr-table thead th{font-weight:600;font-size:12.5px;line-height:1.25;white-space:normal;min-width:88px;vertical-align:bottom;cursor:pointer;user-select:none}
+#nhr-table th,#nhr-table td{padding:var(--pad,8px) 10px;border:0;border-bottom:1px solid #e3e3e3;text-align:center;white-space:nowrap;background:#fff}
+#nhr-table thead th{padding:8px 10px;font-weight:600;font-size:12.5px;line-height:1.25;white-space:normal;min-width:88px;vertical-align:bottom;cursor:pointer;user-select:none}
 #nhr-table thead th:focus-visible{outline:2px solid #0b0b0b;outline-offset:-2px}
 #nhr-table thead th::after{content:"\00a0\21C5";opacity:.4;font-weight:400}
 #nhr-table thead th[aria-sort=descending]::after{content:"\00a0\2193";opacity:1}
@@ -27,7 +27,7 @@
 #nhr-table .nhr-key{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 #nhr-table .nhr-key i{display:inline-block;width:120px;height:12px;background:linear-gradient(90deg,#f3b3ad,#fbd98f,#a9dfb9)}
 #nhr-table tr.nd th,#nhr-table tr.nd td{color:#C90C0F}
-@media(max-width:600px){#nhr-table .sys{width:140px;min-width:140px;font-size:13px}#nhr-table thead th{min-width:76px}#nhr-table table{font-size:13px}}
+@media(max-width:600px){#nhr-table .rk{width:36px;min-width:36px;padding-left:4px;padding-right:4px}#nhr-table .sys{left:36px;width:158px;min-width:158px;font-size:12.5px;line-height:1.2;padding-left:6px;padding-right:6px}#nhr-table thead th{min-width:76px}#nhr-table table{font-size:13px}}
 </style>
 <h2>Neighbourhood health readiness</h2>
 <p class="nhr-lede">Self-assessed stage 1 readiness scores, out of 10 per requirement and 100 overall.</p>
@@ -55,6 +55,8 @@ function sortBy(k){if(k===key)dir=-dir;else{key=k;dir=(k==='name'||k==='rank')?1
 hd.addEventListener('click',function(e){var th=e.target.closest('th');if(th)sortBy(th.getAttribute('data-k'));});
 hd.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var th=e.target.closest('th');if(th){e.preventDefault();sortBy(th.getAttribute('data-k'));}}});
 head();body();
+var BASE=8,SEL='tbody tr';
+function fit(){var T=1520;root.style.setProperty('--pad',BASE+'px');var n=root.querySelectorAll(SEL).length;var nat=Math.ceil(root.getBoundingClientRect().bottom+window.scrollY);var extra=T-nat;if(extra>0&&n){root.style.setProperty('--pad',(BASE+extra/(2*n))+'px');}}fit();window.addEventListener('resize',fit);window.addEventListener('load',fit);
 })();
 </script>
 </div>
