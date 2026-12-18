@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neighbourhood health readiness by requirement</title>
+<style>html,body{margin:0;padding:0;background:#fff;font-family:Georgia,"Times New Roman",serif}body{padding:4px 2px}</style>
+</head><body>
+<div id="nhr-domains">
+<style>
+#nhr-domains{font-family:inherit;color:#0b0b0b;max-width:760px}
+#nhr-domains *{box-sizing:border-box}
+#nhr-domains .nd-lede{margin:0 0 14px;color:#5c5c5c;font-size:15px}
+#nhr-domains .nd-axis{display:flex;justify-content:space-between;font-size:12px;color:#5c5c5c;margin:0 44px 4px 0;padding-top:6px;border-top:2px solid #0b0b0b}
+#nhr-domains ol{list-style:none;margin:0;padding:0}
+#nhr-domains li{padding:10px 0;border-bottom:1px solid #e3e3e3}
+#nhr-domains .nd-name{font-weight:600;font-size:15px;line-height:1.3}
+#nhr-domains .nd-what{font-size:13px;color:#5c5c5c;line-height:1.35;margin:2px 0 6px}
+#nhr-domains .nd-row{display:flex;align-items:center;gap:8px}
+#nhr-domains .nd-track{flex:1;height:14px;background:#f1f1f1;position:relative}
+#nhr-domains .nd-bar{position:absolute;left:0;top:0;bottom:0;background:#8fc7c2}
+#nhr-domains .nd-val{width:36px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;font-size:15px}
+#nhr-domains li.nd-low .nd-bar{background:#0b5d63}
+#nhr-domains li.nd-low .nd-name,#nhr-domains li.nd-low .nd-val{color:#0b5d63}
+</style>
+<p class="nd-lede">Average self-assessed score out of 10 across 24 systems, by requirement</p>
+<div class="nd-axis"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span></div>
+<ol class="nd-list"></ol>
+<script>
+(function(){
+var root=document.getElementById('nhr-domains');
+var d=[
+['GP access','Reducing unwarranted variation between practices and improving access to general practice',6.688],
+['Pooled council funding','Agreeing Better Care Fund plans with councils to pool health and care money',5.408],
+['Integrated teams and budgets','Setting up integrated neighbourhood teams for the highest-need patients, with devolved budgets',5.321],
+['Avoiding hospital admissions','Using urgent community response and reablement to keep people out of hospital',5.298],
+['Neighbourhood boundaries agreed','Agreeing the footprint of each neighbourhood',4.858],
+['Data sharing','Data-sharing arrangements to identify patients who need proactive care',4.758],
+['GP and hospital joint working','Improving how general practice and hospitals work together, under the national red tape challenge',4.292],
+['Community waiting times','Plans to meet 18-week community waits and eliminate 52-week waits',3.946],
+['Clear responsibility for delivery','Confirming which organisation owns each planned deliverable',3.894],
+['Outpatient and planned care','Starting to plan neighbourhood elective pathways, including devolved outpatient budgets',3.175]
+];
+function esc(v){return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+d.sort(function(a,b){return a[2]-b[2];});
+var low=d[0][2];
+root.querySelector('.nd-list').innerHTML=d.map(function(r){
+var v=Math.round(r[2]*10)/10;
+return '<li class="'+(r[2]===low?'nd-low':'')+'"><div class="nd-name">'+esc(r[0])+'</div><div class="nd-what">'+esc(r[1])+'</div><div class="nd-row"><div class="nd-track" role="img" aria-label="'+esc(r[0])+': '+v.toFixed(1)+' out of 10"><div class="nd-bar" style="width:'+(r[2]*10)+'%"></div></div><div class="nd-val">'+v.toFixed(1)+'</div></div></li>';
+}).join('');
+})();
+</script>
+</div>
+</body></html>
